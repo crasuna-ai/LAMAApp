@@ -1,0 +1,152 @@
+﻿@page "/miembros"
+@using LAMAApp.Shared
+@inject LAMAApp.Services.MiembroService MiembroService
+
+<h3>Lista de Miembros</h3>
+
+@if (miembros == null)
+{
+    <p><em>Cargando...</em></p>
+}
+else
+{
+    <p>Hay @miembros.Count miembros</p>
+
+    <button class="btn btn-primary mb-3" @onclick="MostrarFormulario">➕ Agregar Miembro</button>
+
+    @if (mostrarFormulario)
+    {
+        <EditForm Model="nuevoMiembro" OnValidSubmit="CrearNuevoMiembro">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Nombre</label>
+                    <InputText @bind-Value="nuevoMiembro.Nombre" class="form-control" />
+
+                    <label>Apellido</label>
+                    <InputText @bind-Value="nuevoMiembro.Apellido" class="form-control" />
+
+                    <label>Celular</label>
+                    <InputText @bind-Value="nuevoMiembro.Celular" class="form-control" />
+
+                    <label>Correo Electrónico</label>
+                    <InputText @bind-Value="nuevoMiembro.CorreoElectronico" class="form-control" />
+
+                    <label>Ciudad</label>
+                    <InputText @bind-Value="nuevoMiembro.Ciudad" class="form-control" />
+
+                    <label>Dirección</label>
+                    <InputText @bind-Value="nuevoMiembro.Direccion" class="form-control" />
+
+                    <label>EPS</label>
+                    <InputText @bind-Value="nuevoMiembro.EPS" class="form-control" />
+
+                    <label>RH</label>
+                    <InputText @bind-Value="nuevoMiembro.RH" class="form-control" />
+                </div>
+
+                <div class="col-md-6">
+                    <label>Cargo</label>
+                    <InputText @bind-Value="nuevoMiembro.Cargo" class="form-control" />
+
+                    <label>Rango</label>
+                    <InputText @bind-Value="nuevoMiembro.Rango" class="form-control" />
+
+                    <label>Estado</label>
+                    <InputText @bind-Value="nuevoMiembro.Estatus" class="form-control" />
+
+                    <label>Moto</label>
+                    <InputText @bind-Value="nuevoMiembro.Moto" class="form-control" />
+
+                    <label>Marca</label>
+                    <InputText @bind-Value="nuevoMiembro.Marca" class="form-control" />
+
+                    <label>Cilindraje (CC)</label>
+                    <InputNumber @bind-Value="nuevoMiembro.CilindrajeCC" class="form-control" />
+
+                    <label>Año Modelo</label>
+                    <InputNumber @bind-Value="nuevoMiembro.AnoModelo" class="form-control" />
+
+                    <label>Placa / Matrícula</label>
+                    <InputText @bind-Value="nuevoMiembro.PlacaMatricula" class="form-control" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3">Guardar</button>
+            <button type="button" class="btn btn-secondary mt-3" @onclick="CancelarFormulario">Cancelar</button>
+        </EditForm>
+    }
+
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Celular</th>
+                <th>Correo</th>
+                <th>Cargo</th>
+                <th>Moto</th>
+                <th>Marca</th>
+                <th>Cilindraje</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in miembros)
+            {
+                <tr>
+                    <td>@m.Nombre</td>
+                    <td>@m.Apellido</td>
+                    <td>@m.Celular</td>
+                    <td>@m.CorreoElectronico</td>
+                    <td>@m.Cargo</td>
+                    <td>@m.Moto</td>
+                    <td>@m.Marca</td>
+                    <td>@m.CilindrajeCC</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" @onclick="() => EliminarMiembro(m.Id)">🗑️</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Miembro>? miembros;
+    private Miembro nuevoMiembro = new();
+    private bool mostrarFormulario = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        miembros = await MiembroService.GetMiembros();
+    }
+
+    private void MostrarFormulario()
+    {
+        nuevoMiembro = new();
+        mostrarFormulario = true;
+    }
+
+    private void CancelarFormulario()
+    {
+        mostrarFormulario = false;
+    }
+
+    private async Task CrearNuevoMiembro()
+    {
+        await MiembroService.CrearMiembro(nuevoMiembro);
+        miembros = await MiembroService.GetMiembros();
+        mostrarFormulario = false;
+        StateHasChanged();
+    }
+
+    private async Task EliminarMiembro(int id)
+    {
+        await MiembroService.EliminarMiembro(id);
+        miembros = await MiembroService.GetMiembros();
+        StateHasChanged();
+    }
+}
